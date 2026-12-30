@@ -1,16 +1,45 @@
 package br.com.paulo.estoque.model;
-import jakarta.persistence.*;
-// Produto guardado no banco
-@Entity public class Produto{
- @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
- @Column(unique=true,nullable=false) private String nome;
- private int quantidade; private int estoqueMinimo;
- protected Produto(){}
- public Produto(String n,int q,int m){nome=n;quantidade=q;estoqueMinimo=m;}
- public Long getId(){return id;} public String getNome(){return nome;}
- public int getQuantidade(){return quantidade;} public int getEstoqueMinimo(){return estoqueMinimo;}
- public void setNome(String n){nome=n;} public void setEstoqueMinimo(int m){estoqueMinimo=m;}
- // Entrada aumenta; saída nunca deixa negativo
- public void movimentar(int delta){int novo=quantidade+delta; if(novo<0) throw new IllegalArgumentException("Estoque insuficiente"); quantidade=novo;}
- public boolean isEstoqueBaixo(){return quantidade<=estoqueMinimo;}
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+/** Produto guardado no banco. O saldo só muda por UPDATE atômico no repositório. */
+@Entity
+public class Produto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false, length = 100)
+    private String nome;
+
+    @Column(nullable = false)
+    private int quantidade;
+
+    @Column(nullable = false)
+    private int estoqueMinimo;
+
+    protected Produto() {
+    }
+
+    public Produto(String nome, int quantidade, int estoqueMinimo) {
+        this.nome = nome;
+        this.quantidade = quantidade;
+        this.estoqueMinimo = estoqueMinimo;
+    }
+
+    public Long getId() { return id; }
+    public String getNome() { return nome; }
+    public int getQuantidade() { return quantidade; }
+    public int getEstoqueMinimo() { return estoqueMinimo; }
+    public void setNome(String nome) { this.nome = nome; }
+    public void setEstoqueMinimo(int estoqueMinimo) { this.estoqueMinimo = estoqueMinimo; }
+
+    public boolean isEstoqueBaixo() {
+        return quantidade <= estoqueMinimo;
+    }
 }
