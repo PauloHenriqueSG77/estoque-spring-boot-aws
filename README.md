@@ -63,4 +63,12 @@ curl localhost:8080/api/produtos/estoque-baixo
 3. Nuvem cobra pelo tempo ligado: validar local primeiro, subir uma vez
    para provar, documentar e desligar. Nada de deixar rodando esquecido.
 
+## Parâmetros de segurança e código limpo
+
+Regra permanente dos meus projetos (definida em 30/12/2026): revisar antes de publicar — nenhum segredo no frontend, entradas validadas, consultas parametrizadas, saída escapada contra XSS, permissão conferida em acesso por id (IDOR/BOLA), servidor sem chamar endereço arbitrário (SSRF), senha só com hash forte e salt, limite contra abuso de requisições, rotas administrativas sem exposição/enumeração e erro genérico para o usuário. Código limpo: nomes claros, funções pequenas com uma responsabilidade, erro explícito, testes das regras e refatoração sem mudar comportamento. Abaixo, o que se aplica **neste** projeto — sem afirmar proteção que ele não tem.
+
+- **Aplica:** segredos só por variável de ambiente (`.env.example` sem valor real); entradas validadas (nome, faixas de quantidade, id positivo); consultas parametrizadas; saída de estoque com UPDATE atômico e 409 sem gravar movimento; erro genérico sem stack/SQL/tabela; Actuator só `health`.
+- **Não se aplica / ainda não tem:** login e senha de usuário (API de estudo sem autenticação — não expor publicamente assim), frontend/XSS, upload, pagamento e SSRF (servidor não chama URL de usuário). Sem rate limit próprio ainda: antes de deploy público, adicionar autenticação, limite de requisições e HTTPS. AWS **não** foi implantada; só preparada.
+- **Código limpo:** regra de concorrência documentada com o problema, a correção e teste simultâneo (7/7); saldo e histórico na mesma transação.
+
 oguro
